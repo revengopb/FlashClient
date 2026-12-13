@@ -8,7 +8,7 @@
     "build:win": "electron-builder --win"
   },
   "dependencies": {
-    "minecraft-launcher-core": "^3.19.1"
+    "minecraft-launcher-core": "^3.18.2"
   },
   "devDependencies": {
     "electron": "^33.2.0",
