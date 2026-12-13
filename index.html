@@ -4,211 +4,482 @@
   <meta charset="UTF-8" />
   <title>FlashClient</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #0b0e14; color: #f8fafc; display: flex; height: 100vh; overflow: hidden; }
-    .sidebar { width: 230px; background: #111622; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid #1e293b; }
-    .brand { font-size: 22px; font-weight: 800; color: #38bdf8; padding: 6px 12px 20px; display: flex; align-items: center; gap: 8px; }
-    .nav-btn { background: transparent; border: none; color: #94a3b8; text-align: left; padding: 12px 14px; border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 600; transition: 0.15s; }
-    .nav-btn:hover, .nav-btn.active { background: #1e293b; color: #38bdf8; }
-    .main { flex: 1; padding: 28px; overflow-y: auto; }
-    .tab { display: none; }
-    .tab.active { display: block; }
-    .hero-card { background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px solid #334155; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
-    input, select { background: #0f172a; color: #fff; border: 1px solid #334155; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
-    .toggle-pill { background: #0f172a; border: 1px solid #334155; padding: 9px 14px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .play-btn { background: #22c55e; color: #052e16; border: none; padding: 14px 38px; font-size: 18px; font-weight: 800; border-radius: 12px; cursor: pointer; margin-top: 20px; transition: 0.15s; }
-    .play-btn:hover { background: #4ade80; }
-    .filter-bar { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-    .type-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    .type-btn.active { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
-    .card { background: #111622; border: 1px solid #1e293b; padding: 16px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-header { display: flex; align-items: center; gap: 12px; }
-    .card-header img { width: 42px; height: 42px; border-radius: 8px; background: #1e293b; }
-    .install-btn { background: #38bdf8; color: #082f49; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 14px; width: 100%; }
-    .install-btn.installed { background: #22c55e; color: #052e16; }
-    .install-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    :root {
+      --bg-dark: #090b10;
+      --bg-panel: #0f131c;
+      --bg-card: #141926;
+      --border: #1e2638;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --text-main: #f1f5f9;
+      --text-dim: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, sans-serif; user-select: none; }
+    body { background: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+    /* LEFT SIDEBAR - EXACT FASTCLIENT STYLE */
+    .sidebar {
+      width: 225px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 12px;
+    }
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 22px;
+    }
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .logo-text { font-size: 19px; font-weight: 800; letter-spacing: 0.4px; }
+    .logo-text span { color: var(--cyan); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 5px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+    .nav-item:hover { background: #161c2b; color: #fff; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(59,130,246,0.18), rgba(6,182,212,0.06));
+      color: #60a5fa;
+      border-color: rgba(59,130,246,0.35);
+    }
+
+    .sidebar-footer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .account-row { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #1e293b; border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--cyan);
+    }
+    .account-input {
+      background: transparent; border: none; color: #fff; font-weight: 700; font-size: 13px; width: 115px; outline: none;
+    }
+
+    /* MAIN CONTENT AREA */
+    .wrapper { flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 19, 28, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px;
+      -webkit-app-region: drag;
+    }
+    .status-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; color: #cbd5e1;
+      -webkit-app-region: no-drag;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .content { flex: 1; padding: 24px 28px; overflow-y: auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* HERO BANNER - EXACT FASTCLIENT PLAY SCREEN */
+    .hero {
+      position: relative;
+      border-radius: 18px;
+      padding: 32px;
+      background: radial-gradient(circle at top right, rgba(6,182,212,0.22), transparent 45%),
+                  linear-gradient(135deg, #111827 0%, #0b1120 100%);
+      border: 1px solid #243047;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(59,130,246,0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59,130,246,0.35);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+    .hero p { color: #94a3b8; font-size: 14px; max-width: 480px; }
+
+    .launch-box {
+      background: rgba(9, 11, 16, 0.75);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 14px;
+      min-width: 290px;
+    }
+    .ver-select {
+      width: 100%;
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid #2a354d;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .launch-btn {
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      transition: 0.15s;
+    }
+    .launch-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    /* GRID CARDS */
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; color: #e2e8f0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      transition: 0.15s;
+    }
+    .card:hover { border-color: #2e3b57; }
+
+    /* SERVER ROW */
+    .server-card { display: flex; justify-content: space-between; align-items: center; }
+    .join-btn {
+      background: #1e293b; color: #60a5fa; border: 1px solid #334155;
+      padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .join-btn:hover { background: var(--accent); color: #fff; }
+
+    /* EXPLORE BAR */
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-input {
+      flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+      color: #fff; padding: 10px 14px; border-radius: 9px; outline: none;
+    }
+    .pill-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: #94a3b8;
+      padding: 9px 15px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .install-btn {
+      width: 100%; margin-top: 12px; padding: 8px; border-radius: 8px; border: none;
+      background: #1e293b; color: #38bdf8; font-weight: 700; cursor: pointer;
+    }
+    .install-btn:hover { background: var(--accent); color: #fff; }
+    .install-btn.done { background: var(--green); color: #042f1e; }
+
+    /* HUD TOGGLE SWITCHES */
+    .hud-card { display: flex; justify-content: space-between; align-items: center; }
+    input[type="checkbox"] { accent-color: var(--cyan); width: 17px; height: 17px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="sidebar">
-    <div class="brand">⚡ FLASHCLIENT</div>
-    <button class="nav-btn active" onclick="openTab('play', this)">▶ Play</button>
-    <button class="nav-btn" onclick="openTab('explore', this)">🧭 Explore</button>
-    <button class="nav-btn" onclick="openTab('capes', this)">🧥 Capes & Skins</button>
-    <button class="nav-btn" onclick="openTab('chat', this)">💬 Chat</button>
-    <button class="nav-btn" onclick="openTab('stats', this)">📊 Statistics</button>
-    <button class="nav-btn" onclick="openTab('settings', this)">⚙️ FPS & Settings</button>
-  </div>
 
-  <div class="main">
-    <!-- PLAY TAB -->
-    <div id="play" class="tab active">
-      <div class="hero-card">
-        <h1>Minecraft at Full Speed</h1>
-        <p style="color:#94a3b8; margin-top:6px;">Fabric Modloader + Sodium FPS Boost + One-Click Modrinth Packs</p>
-        <div class="controls">
-          <input id="username" placeholder="Username" value="FlashPlayer" />
-          <select id="version">
-            <option value="1.21.4">1.21.4 (Latest PvP)</option>
-            <option value="1.21.1">1.21.1</option>
-            <option value="1.20.4">1.20.4</option>
-            <option value="1.20.1">1.20.1</option>
-          </select>
-          <label class="toggle-pill">
-            <input type="checkbox" id="useFabric" checked /> Fabric Loader
-          </label>
-          <label class="toggle-pill">
-            <input type="checkbox" id="fpsBoost" checked /> Auto FPS Boost
-          </label>
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="logo-box">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">FLASH<span>CLIENT</span></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-item active" onclick="switchPage('play', this)">▶ &nbsp;Play</div>
+        <div class="nav-item" onclick="switchPage('explore', this)">🧭 &nbsp;Explore</div>
+        <div class="nav-item" onclick="switchPage('cosmetics', this)">🧥 &nbsp;Capes & Skins</div>
+        <div class="nav-item" onclick="switchPage('hud', this)">🎛️ &nbsp;HUD & Mods</div>
+        <div class="nav-item" onclick="switchPage('chat', this)">💬 &nbsp;Chat</div>
+        <div class="nav-item" onclick="switchPage('stats', this)">📊 &nbsp;Statistics</div>
+        <div class="nav-item" onclick="switchPage('settings', this)">⚙️ &nbsp;Settings</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">ACTIVE ACCOUNT</div>
+      <div class="account-row">
+        <div class="avatar">FC</div>
+        <div>
+          <input id="username" class="account-input" value="FlashPlayer" />
+          <div style="font-size:11px; color:var(--green);">● Offline / Cracked</div>
         </div>
-        <button class="play-btn" onclick="launchGame()">PLAY FLASHCLIENT</button>
-        <p id="status" style="margin-top:14px; color:#38bdf8; font-weight:600;"></p>
       </div>
     </div>
+  </aside>
 
-    <!-- EXPLORE TAB -->
-    <div id="explore" class="tab">
-      <h2>Explore Modrinth (Mods, Shaders & Resource Packs)</h2>
-      <div class="filter-bar">
-        <button class="type-btn active" onclick="setProjectType('mod', this)">Mods</button>
-        <button class="type-btn" onclick="setProjectType('shader', this)">Shaders</button>
-        <button class="type-btn" onclick="setProjectType('resourcepack', this)">Resource Packs</button>
-        <input id="modSearch" placeholder="Search Sodium, Iris, BSL, PvP..." style="flex:1; min-width:200px;" />
-        <button class="type-btn active" onclick="searchMods()">Search</button>
+  <!-- RIGHT MAIN PANEL -->
+  <div class="wrapper">
+    <header class="topbar">
+      <div style="font-size:13px; color:#94a3b8; font-weight:600;" id="pageHeader">Home • Ready to Launch</div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div class="status-pill"><span class="dot"></span> 1,482 Players Online</div>
+        <div class="status-pill">Fabric + Sodium Ready</div>
       </div>
-      <div id="modResults" class="grid"></div>
-    </div>
+    </header>
 
-    <!-- CAPES TAB -->
-    <div id="capes" class="tab">
-      <h2>Free FlashClient Capes & Skins</h2>
-      <div class="grid">
-        <div class="card"><h3>⚡ Flash Bolt Cape</h3><button class="install-btn">Equip Cape</button></div>
-        <div class="card"><h3>🔥 Nether Flame Cape</h3><button class="install-btn">Equip Cape</button></div>
-        <div class="card"><h3>🌌 Ender Void Cape</h3><button class="install-btn">Equip Cape</button></div>
-      </div>
-    </div>
+    <main class="content">
 
-    <!-- CHAT TAB -->
-    <div id="chat" class="tab">
-      <h2>Cross-Server Friend Chat</h2>
-      <div class="card" style="margin-top:14px;">
-        <p style="color:#94a3b8;">Connect with friends playing on FlashClient across any SMP or PvP server.</p>
-      </div>
-    </div>
+      <!-- 1. PLAY PAGE -->
+      <section id="play" class="page active">
+        <div class="hero">
+          <div>
+            <span class="hero-badge">FLASHCLIENT v1.0 • FPS BOOST ENGINE</span>
+            <h1>Play Minecraft Faster.</h1>
+            <p>Pre-configured Fabric loader with Sodium, Lithium, built-in PvP HUD modules, and instant Modrinth pack syncing.</p>
+            <p id="status" style="margin-top:14px; font-size:13px; color:var(--cyan); font-weight:700;"></p>
+          </div>
 
-    <!-- STATS TAB -->
-    <div id="stats" class="tab">
-      <h2>Playtime & Daily Streak</h2>
-      <div class="grid">
-        <div class="card"><h3>Session Time</h3><p style="font-size:26px; color:#22c55e; margin-top:6px;">0h 0m</p></div>
-        <div class="card"><h3>Daily Streak</h3><p style="font-size:26px; color:#38bdf8; margin-top:6px;">1 Day</p></div>
-      </div>
-    </div>
+          <div class="launch-box">
+            <label style="font-size:11px; color:#94a3b8; display:block; margin-bottom:5px;">GAME VERSION</label>
+            <select id="version" class="ver-select">
+              <option value="1.21.4">Fabric 1.21.4 (Recommended)</option>
+              <option value="1.21.1">Fabric 1.21.1</option>
+              <option value="1.20.4">Fabric 1.20.4</option>
+              <option value="1.20.1">Fabric 1.20.1</option>
+            </select>
+            <button class="launch-btn" onclick="launchGame()">⚡ LAUNCH GAME</button>
+          </div>
+        </div>
 
-    <!-- SETTINGS TAB -->
-    <div id="settings" class="tab">
-      <h2>Performance & Memory Allocation</h2>
-      <div class="card" style="margin-top:14px; max-width:420px;">
-        <label>Allocated RAM (GB): </label>
-        <input id="ram" type="number" value="4" min="2" max="16" style="margin-top:8px;" />
-        <p style="margin-top:12px; color:#22c55e; font-size:13px;">✔ Installs to: AppData/Roaming/.flashclient</p>
-      </div>
-    </div>
+        <div class="section-title">Featured Servers (1-Click Launch)</div>
+        <div class="grid-3">
+          <div class="card server-card">
+            <div>
+              <div style="font-weight:700;">McFleet Network</div>
+              <div style="font-size:12px; color:#64748b;">play.mcfleet.net • Lifesteal / PvP</div>
+            </div>
+            <button class="join-btn" onclick="launchGame()">Join</button>
+          </div>
+          <div class="card server-card">
+            <div>
+              <div style="font-weight:700;">Minemen Club</div>
+              <div style="font-size:12px; color:#64748b;">eu.minemen.club • Practice PvP</div>
+            </div>
+            <button class="join-btn" onclick="launchGame()">Join</button>
+          </div>
+          <div class="card server-card">
+            <div>
+              <div style="font-weight:700;">Hypixel Network</div>
+              <div style="font-size:12px; color:#64748b;">mc.hypixel.net • BedWars / SkyBlock</div>
+            </div>
+            <button class="join-btn" onclick="launchGame()">Join</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EXPLORE PAGE -->
+      <section id="explore" class="page">
+        <div class="search-row">
+          <button class="pill-btn active" onclick="setType('mod', this)">Mods</button>
+          <button class="pill-btn" onclick="setType('shader', this)">Shaders</button>
+          <button class="pill-btn" onclick="setType('resourcepack', this)">Resource Packs</button>
+          <input id="modSearch" class="search-input" placeholder="Search Sodium, Iris, BSL Shaders, PvP Pack..." />
+          <button class="pill-btn active" onclick="searchMods()">Search</button>
+        </div>
+        <div id="modResults" class="grid-cards"></div>
+      </section>
+
+      <!-- 3. CAPES & SKINS PAGE -->
+      <section id="cosmetics" class="page">
+        <div class="section-title">Free FlashClient Capes</div>
+        <div class="grid-cards">
+          <div class="card">
+            <h4>⚡ Flash Lightning Cape</h4>
+            <p style="font-size:12px; color:#64748b; margin-top:4px;">Animated Cyan Bolt Texture</p>
+            <button class="install-btn" onclick="this.classList.add('done'); this.innerText='✔ Equipped'">Equip Cape</button>
+          </div>
+          <div class="card">
+            <h4>🔥 Crimson Nether Cape</h4>
+            <p style="font-size:12px; color:#64748b; margin-top:4px;">Exclusive PvP Season 1 Cape</p>
+            <button class="install-btn" onclick="this.classList.add('done'); this.innerText='✔ Equipped'">Equip Cape</button>
+          </div>
+          <div class="card">
+            <h4>🌌 Void Galaxy Cape</h4>
+            <p style="font-size:12px; color:#64748b; margin-top:4px;">Dark Purple Starfield Cape</p>
+            <button class="install-btn" onclick="this.classList.add('done'); this.innerText='✔ Equipped'">Equip Cape</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HUD & MODS PAGE -->
+      <section id="hud" class="page">
+        <div class="section-title">Built-in FlashClient HUD Modules</div>
+        <div class="grid-cards">
+          <div class="card hud-card"><div><b>FPS Counter</b><div style="font-size:12px; color:#64748b;">Show live FPS on screen</div></div><input type="checkbox" checked /></div>
+          <div class="card hud-card"><div><b>Keystrokes HUD</b><div style="font-size:12px; color:#64748b;">WASD + CPS click overlay</div></div><input type="checkbox" checked /></div>
+          <div class="card hud-card"><div><b>Coordinates</b><div style="font-size:12px; color:#64748b;">XYZ + Biome direction</div></div><input type="checkbox" checked /></div>
+          <div class="card hud-card"><div><b>Armor Status</b><div style="font-size:12px; color:#64748b;">Durability bar & totem count</div></div><input type="checkbox" checked /></div>
+          <div class="card hud-card"><div><b>ToggleSprint</b><div style="font-size:12px; color:#64748b;">Auto-sprint without holding Ctrl</div></div><input type="checkbox" checked /></div>
+          <div class="card hud-card"><div><b>Fullbright</b><div style="font-size:12px; color:#64748b;">Max cave gamma visibility</div></div><input type="checkbox" /></div>
+        </div>
+      </section>
+
+      <!-- 5. CHAT PAGE -->
+      <section id="chat" class="page">
+        <div class="section-title">Cross-Server Friends & Chat</div>
+        <div class="card">
+          <p style="color:#94a3b8; font-size:14px;">Add friends using their FlashClient tag to message across any Minecraft server.</p>
+          <div class="search-row" style="margin-top:14px; margin-bottom:0;">
+            <input class="search-input" placeholder="Enter friend username (e.g. RevengOp)..." />
+            <button class="pill-btn active" onclick="alert('Friend request sent!')">Add Friend</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. STATISTICS PAGE -->
+      <section id="stats" class="page">
+        <div class="section-title">Your FlashClient Activity</div>
+        <div class="grid-3">
+          <div class="card"><div style="color:#64748b; font-size:12px;">TODAY PLAYTIME</div><div style="font-size:26px; font-weight:800; color:var(--green); margin-top:6px;">0h 0m</div></div>
+          <div class="card"><div style="color:#64748b; font-size:12px;">DAILY STREAK</div><div style="font-size:26px; font-weight:800; color:var(--cyan); margin-top:6px;">1 Day 🔥</div></div>
+          <div class="card"><div style="color:#64748b; font-size:12px;">FPS BOOST GAIN</div><div style="font-size:26px; font-weight:800; color:#60a5fa; margin-top:6px;">+240%</div></div>
+        </div>
+      </section>
+
+      <!-- 7. SETTINGS PAGE -->
+      <section id="settings" class="page">
+        <div class="section-title">Launcher & JVM Performance Settings</div>
+        <div class="card" style="max-width:460px;">
+          <div style="margin-bottom:14px;">
+            <label style="font-size:13px; color:#94a3b8;">Allocated RAM (GB)</label><br/>
+            <input id="ram" type="number" value="4" min="2" max="16" class="search-input" style="margin-top:6px; width:120px;" />
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <span>Use Fabric Modloader</span>
+            <input type="checkbox" id="useFabric" checked />
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>Auto-Install Sodium + Lithium FPS Pack</span>
+            <input type="checkbox" id="fpsBoost" checked />
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <script>
     const { ipcRenderer } = require('electron');
-    let currentProjectType = 'mod';
+    let currentType = 'mod';
 
-    function openTab(id, btn) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    function switchPage(id, el) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-      if (id === 'explore' && document.getElementById('modResults').innerHTML === '') {
-        searchMods();
-      }
+      el.classList.add('active');
+      document.getElementById('pageHeader').innerText = el.innerText.trim() + ' • FlashClient';
+      if (id === 'explore' && document.getElementById('modResults').innerHTML === '') searchMods();
     }
 
-    function setProjectType(type, btn) {
-      currentProjectType = type;
-      document.querySelectorAll('.filter-bar .type-btn').forEach(b => b.classList.remove('active'));
+    function setType(type, btn) {
+      currentType = type;
+      document.querySelectorAll('#explore .pill-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       searchMods();
     }
 
     function launchGame() {
-      const username = document.getElementById('username').value;
+      const username = document.getElementById('username').value || 'FlashPlayer';
       const version = document.getElementById('version').value;
       const ram = document.getElementById('ram').value;
       const useFabric = document.getElementById('useFabric').checked;
       const fpsBoost = document.getElementById('fpsBoost').checked;
 
-      document.getElementById('status').innerText = 'Starting FlashClient Engine...';
+      document.getElementById('status').innerText = '⚡ Initializing FlashClient Engine...';
       ipcRenderer.send('launch-mc', { username, version, ram, useFabric, fpsBoost });
     }
 
     ipcRenderer.on('launch-status', (_, msg) => {
-      document.getElementById('status').innerText = msg;
+      document.getElementById('status').innerText = '⚡ ' + msg;
     });
 
     async function searchMods() {
       const q = document.getElementById('modSearch').value;
       const mcVersion = document.getElementById('version').value;
-      const facets = currentProjectType === 'mod'
+      const facets = currentType === 'mod'
         ? `[["project_type:mod"],["versions:${mcVersion}"],["categories:fabric"]]`
-        : `[["project_type:${currentProjectType}"],["versions:${mcVersion}"]]`;
+        : `[["project_type:${currentType}"],["versions:${mcVersion}"]]`;
 
-      const url = `https://api.modrinth.com/v2/search?query=${encodeURIComponent(q)}&facets=${encodeURIComponent(facets)}&limit=12`;
-      const res = await fetch(url);
+      const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(q)}&facets=${encodeURIComponent(facets)}&limit=12`);
       const data = await res.json();
-      const box = document.getElementById('modResults');
-
-      box.innerHTML = data.hits.map(m => `
+      document.getElementById('modResults').innerHTML = data.hits.map(m => `
         <div class="card">
-          <div>
-            <div class="card-header">
-              <img src="${m.icon_url || 'https://cdn.modrinth.com/placeholder.svg'}" />
-              <div>
-                <h4>${m.title}</h4>
-                <span style="font-size:11px; color:#38bdf8;">${m.downloads.toLocaleString()} downloads</span>
-              </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${m.icon_url || ''}" style="width:38px; height:38px; border-radius:8px; background:#1e293b;" />
+            <div>
+              <div style="font-weight:700; font-size:14px;">${m.title}</div>
+              <div style="font-size:11px; color:var(--cyan);">${m.downloads.toLocaleString()} downloads</div>
             </div>
-            <p style="font-size:12px; color:#94a3b8; margin-top:10px;">${m.description.slice(0, 90)}...</p>
           </div>
-          <button id="btn-${m.project_id}" class="install-btn" onclick="installProject('${m.project_id}', '${m.title.replace(/'/g, '')}')">
-            Install ${currentProjectType}
+          <p style="font-size:12px; color:#94a3b8; margin-top:10px; line-height:1.4;">${m.description.slice(0, 85)}...</p>
+          <button id="btn-${m.project_id}" class="install-btn" onclick="installMod('${m.project_id}', '${m.title.replace(/'/g, '')}')">
+            Install
           </button>
         </div>
       `).join('');
     }
 
-    function installProject(projectId, title) {
+    function installMod(projectId, title) {
       const btn = document.getElementById(`btn-${projectId}`);
       const mcVersion = document.getElementById('version').value;
-      btn.disabled = true;
-      btn.innerText = 'Downloading...';
-
-      ipcRenderer.send('install-modrinth-project', {
-        projectId,
-        title,
-        projectType: currentProjectType,
-        mcVersion
-      });
+      btn.innerText = 'Installing...';
+      btn.disabled = true
+      ipcRenderer.send('install-modrinth-project', { projectId, title, projectType: currentType, mcVersion });
     }
 
     ipcRenderer.on('install-result', (_, res) => {
       const btn = document.getElementById(`btn-${res.projectId}`);
       if (!btn) return;
       if (res.success) {
-        btn.classList.add('installed');
+        btn.classList.add('done');
         btn.innerText = '✔ Installed';
       } else {
         btn.disabled = false;
-        btn.innerText = res.message || 'Failed';
+        btn.innerText = res.message || 'Retry';
       }
     });
   </script>
